@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رسالة 2027 - مريومة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top, #1d253b, #090b12);
+    color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 20px;
+    position: relative;
+  }
+
+  #fireworks {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* شاشة الظرف */
+  #envelope-screen {
+    text-align: center;
+    transition: opacity 0.5s ease;
+  }
+  .year { color: #e2c792; font-size: 2.1rem; letter-spacing: 6px; margin-bottom: 8px; }
+  .recipient-title { font-family: 'Amiri', serif; font-size: 1.45rem; color: #f3e5ab; margin-bottom: 4px; }
+  .recipient-name { font-family: 'Amiri', serif; font-size: 2.6rem; margin-bottom: 26px; }
+
+  .envelope {
+    position: relative;
+    width: 310px;
+    height: 195px;
+    background: #f5efe1;
+    border-radius: 12px;
+    margin: 0 auto 24px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease;
+  }
+  .envelope:hover { transform: scale(1.02); }
+  .ribbon {
+    position: absolute;
+    width: 100%;
+    height: 24px;
+    background: linear-gradient(90deg, #6e0f1c, #b51f33, #6e0f1c);
+    z-index: 2;
+  }
+  .seal {
+    position: relative;
+    z-index: 3;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d4af37, #8b1e24);
+    border: 2px solid #f3e5ab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.45);
+  }
+
+  .open-btn {
+    background: rgba(226, 199, 146, 0.16);
+    border: 1px solid #e2c792;
+    color: #f3e5ab;
+    padding: 11px 30px;
+    border-radius: 26px;
+    font-size: 1rem;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+  .open-btn:hover { background: #e2c792; color: #090b12; }
+
+  /* شاشة الرسالة */
+  #letter-screen {
+    display: none;
+    animation: fadeIn 0.8s ease;
+  }
+  .card {
+    background: #fcfaf2;
+    color: #2c241b;
+    border-radius: 20px;
+    padding: 36px 24px 28px;
+    border: 2px solid #d4af37;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+    text-align: center;
+    position: relative;
+    margin-top: 16px;
+  }
+  .bow {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #b51f33, #6e0f1c);
+    color: #fff;
+    padding: 5px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    border: 2px solid #f3e5ab;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+  }
+  .card h2 {
+    font-family: 'Amiri', serif;
+    font-size: 1.75rem;
+    margin-bottom: 14px;
+    color: #8b1e24;
+  }
+  #typed-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.2rem;
+    line-height: 2.05;
+    min-height: 160px;
+    white-space: pre-wrap;
+    margin-bottom: 20px;
+    text-align: right;
+  }
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.2em;
+    background: #2c241b;
+    vertical-align: middle;
+    animation: blink 0.8s infinite;
+  }
+  .sender {
+    color: #8b1e24;
+    font-family: 'Amiri', serif;
+    font-size: 1.35rem;
+    border-top: 1px solid #d4af37;
+    padding-top: 10px;
+    display: inline-block;
+    min-width: 130px;
+  }
+
+  /* العداد التنازلي */
+  .countdown-box {
+    margin-top: 18px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(226,199,146,0.32);
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    backdrop-filter: blur(6px);
+  }
+  .countdown-title { color: #e2c792; margin-bottom: 12px; font-size: 1rem; }
+  .timer { display: flex; justify-content: space-around; direction: ltr; }
+  .time-unit {
+    background: rgba(0,0,0,0.38);
+    padding: 8px 12px;
+    border-radius: 9px;
+    min-width: 62px;
+  }
+  .time-unit span { display: block; font-size: 1.35rem; font-weight: bold; color: #f3e5ab; }
+  .time-unit small { font-size: 0.75rem; color: #ccc; }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <audio id="bg-music" loop>
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="app">
+    <div id="envelope-screen">
+      <div class="year" id="cfg-year"></div>
+      <div class="recipient-title" id="cfg-prefix"></div>
+      <div class="recipient-name" id="cfg-recipient"></div>
+
+      <div class="envelope" onclick="openLetter()">
+        <div class="ribbon"></div>
+        <div class="seal" id="cfg-seal"></div>
+      </div>
+
+      <button class="open-btn" onclick="openLetter()">✨ اضغط لفتح الظرف</button>
+      <p style="margin-top:12px; color:#b8becb; font-size:0.92rem;" id="cfg-subtitle"></p>
+    </div>
+
+    <div id="letter-screen">
+      <div class="card">
+        <div class="bow">🎀 2027</div>
+        <div style="color:#b89748; font-size:0.9rem; margin-bottom:4px;">عام جديد</div>
+        <h2 id="cfg-heading"></h2>
+        <div id="typed-text"></div><span class="cursor"></span>
+        <br>
+        <div class="sender" id="cfg-sender"></div>
+      </div>
+
+      <div class="countdown-box">
+        <div class="countdown-title">العد التنازلي لبداية 2027</div>
+        <div class="timer">
+          <div class="time-unit"><span id="days">00</span><small>يوم</small></div>
+          <div class="time-unit"><span id="hours">00</span><small>ساعة</small></div>
+          <div class="time-unit"><span id="minutes">00</span><small>دقيقة</small></div>
+          <div class="time-unit"><span id="seconds">00</span><small>ثانية</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const CONFIG = {
+    year: "2027",
+    prefix: "إلى...",
+    recipient: "مريومة",
+    sender: "رضا",
+    heading: "رسالة إلى مريومة ❤️",
+    subtitle: "بكل ود من رضا",
+    targetDate: "January 1, 2027 00:00:00",
+    typingSpeed: 35,
+    message: `مريومة، كل عام وانتي بألففف خير ❤️ خلصت السنة وأحلى شي صار بيها هو إني عرفتج، وأريدج تعرفين شكد انتي إنسانة مميزة وغالية عندي، وشكد أعتز بوجودج بحياتي.
+
+انتي فعلاً من أطيب وألطف البشر اللي عرفتهم، إنسانة نادرة بتعاملها وأسلوبها وروحها الحلوة، ومن الناس اللي مهما أحچي عنهم يبقى الكلام قليل بحقهم. لطافتج، ضحكتج، كلامج، وحتى أبسط تفاصيلج كلها تخليج إنسانة مختلفة ومميزة.
+
+أتمنى تعرفين شكد وجودج يسعدني وشكد أقدّر كل موقف وكل كلمة حلوة منج، وأتمنى ما يتغير شي بيناتنا ونبقى دائماً على هالمودة والاحترام والتقدير.
+
+ربي يحفظج إلي، ويوفقج بكل خطوة، ويكتب لج أيام أجمل من كل اللي تتمنيه، ويحقق كل أحلامج، ويرزقج راحة البال والسعادة والتوفيق، وتبقى ضحكتج الحلوة ما تفارق وجهج أبد.
+
+أتمنى السنة الجديدة تكون سنة خير وفرح وإنجازات إلج، وتشوفين بيها كل الأشياء الحلوة اللي تستاهليها، لأن فعلاً انتي تستاهلين كل خير بالدنيا. وكل عام وانتي بألف خير يا ألطف مريومة ❤️`
+  };
+
+  document.getElementById("cfg-year").textContent = CONFIG.year;
+  document.getElementById("cfg-prefix").textContent = CONFIG.prefix;
+  document.getElementById("cfg-recipient").textContent = CONFIG.recipient;
+  document.getElementById("cfg-seal").textContent = CONFIG.year;
+  document.getElementById("cfg-subtitle").textContent = CONFIG.subtitle;
+  document.getElementById("cfg-heading").textContent = CONFIG.heading;
+  document.getElementById("cfg-sender").textContent = CONFIG.sender;
+
+  let i = 0;
+  function typeWriter() {
+    if (i < CONFIG.message.length) {
+      document.getElementById("typed-text").textContent += CONFIG.message.charAt(i);
+      i++;
+      setTimeout(typeWriter, CONFIG.typingSpeed);
+    }
+  }
+
+  function openLetter() {
+    const music = document.getElementById("bg-music");
+    music.play().catch(() => {});
+    spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.35, 55);
+
+    document.getElementById("envelope-screen").style.display = "none";
+    document.getElementById("letter-screen").style.display = "block";
+    typeWriter();
+  }
+
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  function spawnBurst(x, y, count = 32) {
+    const colors = ["#f3e5ab", "#e2c792", "#ff6b81", "#70a1ff", "#ffffff"];
+    for (let k = 0; k < count; k++) {
+      const angle = (Math.PI * 2 * k) / count + Math.random() * 0.25;
+      const speed = 1.5 + Math.random() * 3.8;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function loopFireworks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.alpha > 0.02);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.04;
+      p.alpha *= 0.965;
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loopFireworks);
+  }
+  loopFireworks();
+  setInterval(() => spawnBurst(Math.random() * canvas.width, Math.random() * canvas.height * 0.55, 24), 2200);
+
+  const target = new Date(CONFIG.targetDate).getTime();
+  setInterval(() => {
+    const diff = Math.max(0, target - Date.now());
+    document.getElementById("days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+    document.getElementById("hours").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+    document.getElementById("minutes").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    document.getElementById("seconds").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  }, 1000);
+</script>
+</body>
+</html>
